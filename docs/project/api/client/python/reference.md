@@ -49,11 +49,14 @@ gridConnector = AWSConnector(client_config_data=
 
 **Parameters** client_config_data (dict) [REQUIRED]
 
-  * `grid_storage_service` - Determines which storage will be used for Data Plane 'REDIS'|'S3'
+  * `grid_storage_service` - Determines which storage will be used for Data Plane 'REDIS'|'S3'|'S3+REDIS'|'OCI_OBJECT_STORAGE'
   * `s3_bucket` - The name of the S3 bucket that is used as a back-end for Data Plane
   * `redis_url` - The URL of the Redis deployment that is used as a back-end for the Data Plane
   * `redis_password` - The AUTH password of the Redis deployment that is used as a back-end for the Data Plane
   * `s3_kms_key_id` - the KMS Key ID that is used to encrypt S3 bucket as a back-end for Data Plane
+  * `task_queue_service` - Queue backend selector, e.g. `SQS` or `OCI_QUEUE`
+  * `state_table_service` - State table backend selector, e.g. `DynamoDB` or `OCI_NOSQL`
+  * `state_table_config` - For `OCI_NOSQL`, include at least `{"compartment_id":"<ocid>"}`.
   * `public_api_gateway_url` -
   * `private_api_gateway_url` -
   * `api_gateway_key` -

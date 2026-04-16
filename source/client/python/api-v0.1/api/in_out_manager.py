@@ -6,6 +6,7 @@ import logging
 
 from api.in_out_s3 import InOutS3
 from api.in_out_redis import InOutRedis
+from api.in_out_oci_object_storage import InOutOCIObjectStorage
 
 """
 This function will create appropriate InOut Storage Object depending on the configuration string.
@@ -83,6 +84,13 @@ def in_out_manager(
             region=s3_region,
             s3_custom_resource=s3_custom_resource,
             redis_custom_connection=redis_custom_connection,
+        )
+
+    elif grid_storage_service == "OCI_OBJECT_STORAGE":
+        return InOutOCIObjectStorage(
+            namespace=s3_bucket,
+            region=s3_region,
+            object_storage_custom_resource=s3_custom_resource,
         )
 
     else:

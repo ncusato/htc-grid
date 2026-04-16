@@ -87,6 +87,22 @@ init-grid-deployment: ./deployment/grid/terraform
 reset-grid-deployment: ./deployment/grid/terraform
 	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config.json reset
 
+###############################################
+#### Manage HTC Grid Terraform OCI deploy  ####
+###############################################
+init-grid-deployment-oci: ./deployment/grid/terraform-oci
+	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars init
+reset-grid-deployment-oci: ./deployment/grid/terraform-oci
+	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars reset
+apply-oci-runtime: ./deployment/grid/terraform-oci
+	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars apply
+auto-apply-oci-runtime: ./deployment/grid/terraform-oci
+	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars auto-apply
+destroy-oci-runtime: ./deployment/grid/terraform-oci
+	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars destroy
+auto-destroy-oci-runtime: ./deployment/grid/terraform-oci
+	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars auto-destroy
+
 
 ###########################################
 ##### Custom runtime (C++) with Redis #####
@@ -239,6 +255,9 @@ config-python-ql:
 
 config-s3-c++:
 	@$(MAKE) -C ./examples/configurations generated-s3-c++
+
+config-oci:
+	@$(MAKE) -C ./examples/configurations generated-oci
 
 
 ###############################

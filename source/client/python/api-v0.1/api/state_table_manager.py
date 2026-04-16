@@ -3,6 +3,7 @@
 # Licensed under the Apache License, Version 2.0 https://aws.amazon.com/apache-2-0/
 
 from api.state_table_dynamodb import StateTableDDB
+from api.state_table_oci_nosql import StateTableOCINoSQL
 
 
 def state_table_manager(
@@ -12,6 +13,11 @@ def state_table_manager(
 
     if state_table_service == "DynamoDB":
         return StateTableDDB(state_table_config, tasks_state_table_name, region)
+
+    elif state_table_service == "OCI_NOSQL":
+        return StateTableOCINoSQL(
+            state_table_config, tasks_state_table_name, region
+        )
 
     elif state_table_service == "MongoDB":
         raise NotImplementedError()

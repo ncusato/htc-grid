@@ -26,5 +26,8 @@ generated-python: python_runtime_grid_config.json.tpl
 generated-java: java_runtime_grid_config.json.tpl
 	mkdir -p $(GENERATED) && cat java_runtime_grid_config.json.tpl | sed "s|{{java_file_handler}}|$(FILE_HANDLER)|;s|{{java_function_handler}}|$(FUNCTION_HANDLER)|;s|{{region}}|$(REGION)|;s|{{workload_bucket_name}}|$(BUCKET_NAME)|;s|{{workload_bucket_kms_key_arn}}|$(S3_KMS_KEY_ARN)|;s|{{image_tag}}|$(TAG)|;s|{{account_id}}|${ACCOUNT_ID}|" > $(GENERATED)/java_runtime_grid_config.json
 
+generated-oci: grid_config_oci.tfvars.tpl
+	mkdir -p $(GENERATED) && cat grid_config_oci.tfvars.tpl > $(GENERATED)/grid_config_oci.tfvars
+
 clean:
 	rm -rf $(GENERATED)

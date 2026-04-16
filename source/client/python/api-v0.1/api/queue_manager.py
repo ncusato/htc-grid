@@ -6,6 +6,7 @@ import logging
 
 from api.task_queue_sqs import QueueSQS
 from api.task_queue_priority_sqs import QueuePrioritySQS
+from api.task_queue_oci_queue import QueueOCI
 
 
 logging.basicConfig(
@@ -32,5 +33,9 @@ def queue_manager(task_queue_service, task_queue_config, tasks_queue_name, regio
         return QueuePrioritySQS(
             endpoint_url, task_queue_config, tasks_queue_name, region
         )
+    elif task_queue_service == "OCI_QUEUE":
+        logging.debug("Initializing Tasks Queue using OCI Queue")
+        endpoint_url = f"https://cell-1.queue.messaging.{region}.oci.oraclecloud.com"
+        return QueueOCI(endpoint_url, tasks_queue_name, region)
     else:
         raise NotImplementedError()
