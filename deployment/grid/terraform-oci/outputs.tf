@@ -26,3 +26,33 @@ output "oke_node_pool_id" {
   description = "OKE node pool OCID"
   value       = oci_containerengine_node_pool.htc.id
 }
+
+output "task_queue_id" {
+  description = "OCI Queue OCID used for task ingestion"
+  value       = local.effective_task_queue_id
+}
+
+output "task_queue_dlq_id" {
+  description = "OCI Queue OCID used as dead-letter queue"
+  value       = local.effective_task_queue_dlq_id
+}
+
+output "nosql_table_name" {
+  description = "OCI NoSQL table name for task state"
+  value       = local.effective_state_table_name
+}
+
+output "object_storage_bucket_name" {
+  description = "Object Storage bucket name for payloads and outputs"
+  value       = local.effective_bucket_name
+}
+
+output "public_api_gateway_url" {
+  description = "Public API URL used by the generated agent configuration"
+  value       = local.effective_public_api_gateway_url
+}
+
+output "iam_policy_id" {
+  description = "OCI IAM policy OCID when create_managed_iam_policy=true"
+  value       = var.create_managed_iam_policy ? oci_identity_policy.htc[0].id : ""
+}

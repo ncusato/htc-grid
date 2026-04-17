@@ -1,12 +1,16 @@
 region                     = "{{oci_region}}"
 project_name               = "{{image_tag}}"
 compartment_ocid           = "{{compartment_ocid}}"
+create_managed_dataplane   = true
+create_managed_apigateway  = false
+create_managed_iam_policy  = false
 task_queue_name            = "{{task_queue_id}}"
 task_queue_dlq_name        = "{{task_queue_dlq_id}}"
 state_table_name           = "htc_tasks_state_table"
 object_storage_bucket_name = "{{object_storage_bucket}}"
 public_api_gateway_url     = "{{public_api_gateway_url}}"
 private_api_gateway_url    = "{{private_api_gateway_url}}"
+api_backend_url            = "{{api_backend_url}}"
 kubernetes_version         = "{{kubernetes_version}}"
 node_image_id              = "{{node_image_id}}"
 node_shape                 = "{{node_shape}}"

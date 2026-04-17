@@ -43,13 +43,13 @@ variable "grid_storage_service" {
 }
 
 variable "task_queue_name" {
-  description = "OCI Queue ID or queue identifier configured for HTC tasks"
+  description = "OCI Queue ID when using external resources (create_managed_dataplane=false)"
   type        = string
   default     = "TODO_QUEUE_ID"
 }
 
 variable "task_queue_dlq_name" {
-  description = "OCI Queue ID for DLQ"
+  description = "OCI DLQ Queue ID when using external resources (create_managed_dataplane=false)"
   type        = string
   default     = "TODO_DLQ_QUEUE_ID"
 }
@@ -61,9 +61,15 @@ variable "state_table_name" {
 }
 
 variable "object_storage_bucket_name" {
-  description = "OCI Object Storage bucket name used for payload and outputs"
+  description = "Object Storage bucket name for managed resource or external reference"
   type        = string
   default     = "htc-data-bucket"
+}
+
+variable "create_managed_dataplane" {
+  description = "Create OCI Queue/NoSQL/Object Storage resources in this stack"
+  type        = bool
+  default     = true
 }
 
 variable "redis_url" {
@@ -89,6 +95,50 @@ variable "private_api_gateway_url" {
   description = "Private API endpoint URL"
   type        = string
   default     = "TODO_PRIVATE_API_URL"
+}
+
+variable "create_managed_apigateway" {
+  description = "Create OCI API Gateway resources in this stack"
+  type        = bool
+  default     = false
+}
+
+variable "apigateway_path_prefix" {
+  description = "Path prefix for the managed OCI API Gateway deployment"
+  type        = string
+  default     = "/v1"
+}
+
+variable "api_backend_url" {
+  description = "Backend URL for managed OCI API Gateway routes"
+  type        = string
+  default     = "http://example.com"
+}
+
+variable "create_managed_iam_policy" {
+  description = "Create an OCI IAM policy in this stack"
+  type        = bool
+  default     = false
+}
+
+variable "iam_policy_name" {
+  description = "Name for managed IAM policy"
+  type        = string
+  default     = "htc-grid-policy"
+}
+
+variable "iam_policy_description" {
+  description = "Description for managed IAM policy"
+  type        = string
+  default     = "IAM policy scaffold for HTC-Grid OCI resources"
+}
+
+variable "iam_policy_statements" {
+  description = "OCI IAM policy statements"
+  type        = list(string)
+  default = [
+    "Allow dynamic-group htc-grid-dg to manage objects in tenancy"
+  ]
 }
 
 variable "api_gateway_key" {

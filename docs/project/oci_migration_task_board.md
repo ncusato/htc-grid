@@ -9,7 +9,9 @@ Adapt HTC-Grid from AWS-specific infrastructure and SDK integrations to OCI whil
 - [x] Define initial OCI backend extension points in client managers.
 - [x] Implement initial `QueueOCI` backend for task queue operations.
 - [x] Implement initial `StateTableOCI` backend for core state operations.
-- [ ] Harden `StateTableOCI` conditional semantics to remove read-then-write race windows.
+- [x] Add optimistic concurrency (`if-match`/etag) checks for `StateTableOCI` updates.
+- [x] Add compare-and-swap retry loop to reconcile concurrent state transitions.
+- [ ] Replace remaining read paths with server-side conditional mutations where feasible in OCI NoSQL API.
 - [x] Implement initial `InOutOCIObjectStorage` adapter for payload and stdout/stderr storage.
 - [ ] Add integration tests for each OCI adapter.
 
@@ -29,7 +31,10 @@ Acceptance criteria:
 - [x] Create `deployment/grid/terraform-oci/` root stack scaffold.
 - [x] Provision VCN/subnets/security controls (initial implementation).
 - [x] Provision OKE + worker pools (initial implementation).
-- [ ] Provision OCI Queue, NoSQL, Object Storage, API Gateway, IAM policies.
+- [x] Provision OCI API Gateway (initial managed scaffold).
+- [x] Provision OCI IAM policy scaffold.
+- [ ] Finalize OCI IAM least-privilege policies and dynamic groups.
+- [x] Provision OCI Queue, NoSQL, and Object Storage (initial implementation).
 - [x] Emit an OCI version of `agent_config` (placeholder contract).
 
 Acceptance criteria:
