@@ -52,12 +52,16 @@ spec:
               fieldRef:
                 apiVersion: v1
                 fieldPath: status.hostIP
+          {{- if or (eq .Values.cloudProvider "AWS") .Values.awsCompatibilityEnv }}
           - name: AWS_XRAY_METRICS_DAEMON_ADDRESS
             value: xray-service.kube-system:2000
+          {{- end }}
           - name: INTRA_VPC
             value: "1"
+          {{- if or (eq .Values.cloudProvider "AWS") .Values.awsCompatibilityEnv }}
           - name: AWS_STS_REGIONAL_ENDPOINTS
             value: regional
+          {{- end }}
           volumeMounts:
           - name: {{ .Chart.Name }}-agent-config
             mountPath: /etc/agent
@@ -94,8 +98,10 @@ spec:
           env:
           - name: LAYER_ROOT
             value: /var/task
+          {{- if or (eq .Values.cloudProvider "AWS") .Values.awsCompatibilityEnv }}
           - name: AWS_STS_REGIONAL_ENDPOINTS
             value: regional
+          {{- end }}
           image: "{{ .Values.imageGetLayer.repository }}:{{ .Values.imageGetLayer.version  }}"
           imagePullPolicy: {{ .Values.imageGetLayer.pullPolicy }}
           name: get-layer

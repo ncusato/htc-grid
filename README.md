@@ -21,6 +21,68 @@ HTC-Grid might not be the best choice if :
 
 The full documentation of the HTC grid can be accessed here [https://finos.github.io/htc-grid/](https://finos.github.io/htc-grid/)
 
+## Quick Build And Deploy
+
+These are minimal operator-style commands for local build/deploy workflows.
+
+### Prerequisites
+1. `make`, `terraform`, `docker`
+2. Cloud CLI/config for your target platform:
+   - AWS: `aws` CLI configured
+   - OCI: OCI credentials/profile configured for Terraform provider
+
+### AWS Quick Path
+1. Build packages and container images:
+```bash
+make all
+```
+2. Initialize state/bootstrap:
+```bash
+make init-grid-state TAG=<tag> REGION=<aws-region>
+```
+3. Initialize deployment:
+```bash
+make init-grid-deployment TAG=<tag> REGION=<aws-region>
+```
+4. Deploy runtime:
+```bash
+make apply-python-runtime TAG=<tag> REGION=<aws-region>
+```
+5. Fetch generated client config:
+```bash
+make get-agent-configuration
+```
+
+### OCI Quick Path
+
+OCI support is a partial implementation. Start with the [OCI pickup handoff](docs/project/oci/handoff.md) for current blockers and next steps. The targets below provision infrastructure; function packaging/deployment and OKE workload bootstrap still require implementation. Run these steps individually: the `deploy-oci-runtime*` shortcuts currently regenerate and overwrite edited tfvars.
+
+1. Generate OCI tfvars file:
+```bash
+make config-oci
+```
+2. Edit `generated/grid_config_oci.tfvars` and set your OCI values (including function OCIDs when using `ORACLE_FUNCTIONS_BACKEND`).
+3. Initialize OCI Terraform stack:
+```bash
+make init-grid-deployment-oci
+```
+4. Plan and apply:
+```bash
+make plan-oci-runtime
+make apply-oci-runtime
+```
+Optional preflight validation before apply:
+```bash
+make oci-preflight
+```
+5. Fetch outputs:
+```bash
+make get-agent-configuration-oci
+make get-public-api-url-oci
+```
+
+Detailed OCI deployment notes are in [deployment/grid/terraform-oci/README.md](deployment/grid/terraform-oci/README.md).
+
 ## Contributing
 
 For any questions, bugs or feature requests please open an [issue](https://github.com/finos/htc-grid/issues).
@@ -28,7 +90,7 @@ For any questions, bugs or feature requests please open an [issue](https://githu
 To submit a contribution:
 1. Fork it (<https://github.com/finos/htc-grid/fork>)
 2. Create your feature branch (`git checkout -b feature/fooBar`)
-3. Read our [contribution guidelines](.github/CONTRIBUTING.md) and [Community Code of Conduct](https://www.finos.org/code-of-conduct)
+3. Read our [contribution guidelines](CONTRIBUTING.md) and [Community Code of Conduct](https://www.finos.org/code-of-conduct)
 4. Commit your changes (`git commit -am 'Add some fooBar'`)
 5. Push to the branch (`git push origin feature/fooBar`)
 6. Create a new Pull Request

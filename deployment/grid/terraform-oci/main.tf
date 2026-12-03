@@ -38,6 +38,10 @@ locals {
     state_table_config                     = jsonencode({ compartment_id = var.compartment_ocid })
     public_api_gateway_url                 = local.effective_public_api_gateway_url
     private_api_gateway_url                = local.effective_private_api_gateway_url
+    apigateway_backend_mode                = var.apigateway_backend_mode
+    submit_function_id                     = var.submit_function_id
+    result_function_id                     = var.result_function_id
+    cancel_function_id                     = var.cancel_function_id
     api_gateway_key                        = var.api_gateway_key
     user_pool_id                           = var.user_pool_id
     cognito_userpool_client_id             = var.cognito_userpool_client_id

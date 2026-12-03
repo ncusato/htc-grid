@@ -1,0 +1,16 @@
+# Copyright 2024 Amazon.com, Inc. or its affiliates.
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 https://aws.amazon.com/apache-2-0/
+
+cloudProvider: OCI
+awsCompatibilityEnv: false
+
+# OCI migration default:
+# disable AWS CloudWatch-based autoscaling until OCI scaler wiring is configured.
+hpa:
+  enabled: false
+  # provider: prometheus
+  # metadata:
+  #   serverAddress: "http://prometheus-server.prometheus.svc:80"
+  #   metricName: "htc_pending_tasks"
+  #   threshold: "5"

@@ -28,7 +28,11 @@ locals {
   allowed_access_cidr_blocks  = concat(var.allowed_access_cidr_blocks, local.default_vpc_cidr_blocks)
 
   default_agent_configuration = {
-    agent_chart_url = "../charts"
+    agent_chart_url       = "../charts"
+    cloud_provider        = "AWS"
+    aws_compatibility_env = true
+    hpa_enabled           = true
+    hpa_provider          = "aws-cloudwatch"
     agent = {
       image      = "${local.aws_htc_ecr}/awshpc-lambda"
       tag        = local.project_name
@@ -219,6 +223,10 @@ module "control_plane" {
 
 module "htc_agent" {
   source                             = "./htc-agent"
+  cloud_provider                     = try(var.agent_configuration.cloud_provider, local.default_agent_configuration.cloud_provider)
+  aws_compatibility_env              = try(var.agent_configuration.aws_compatibility_env, local.default_agent_configuration.aws_compatibility_env)
+  hpa_enabled                        = try(var.agent_configuration.hpa_enabled, local.default_agent_configuration.hpa_enabled)
+  hpa_provider                       = try(var.agent_configuration.hpa_provider, local.default_agent_configuration.hpa_provider)
   region                             = var.region
   agent_chart_url                    = lookup(var.agent_configuration, "agent_chart_url", local.default_agent_configuration.agent_chart_url)
   termination_grace_period           = var.graceful_termination_delay

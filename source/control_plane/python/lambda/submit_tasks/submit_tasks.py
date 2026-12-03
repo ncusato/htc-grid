@@ -4,18 +4,20 @@
 
 import json
 import base64
-import boto3
 import time
 import os
 import uuid
 import traceback
 import copy
 
-from botocore.exceptions import ClientError
+try:
+    from botocore.exceptions import ClientError
+except Exception:
+    # Keep handler importable in non-AWS runtimes.
+    class ClientError(Exception):
+        pass
 
 from utils.performance_tracker import EventsCounter, performance_tracker_initializer
-
-from boto3.dynamodb.conditions import Key
 
 import utils.grid_error_logger as errlog
 from utils.state_table_common import TASK_STATE_PENDING
@@ -25,8 +27,6 @@ from api.queue_manager import queue_manager
 from api.state_table_manager import state_table_manager
 
 region = os.environ["REGION"]
-
-sqs = boto3.resource("sqs", endpoint_url=f"https://sqs.{region}.amazonaws.com")
 
 tasks_queue = queue_manager(
     task_queue_service=os.environ["TASK_QUEUE_SERVICE"],
@@ -114,48 +114,29 @@ def get_time_now_ms():
     return int(round(time.time() * 1000))
 
 
-def verify_passed_sessionid_is_unique(session_id):
-    """This function if a given session has already been used by DynamoDB
-
-    Args:
-      session_id(str): the session id to verify
-
-    Returns:
-      Nothing
-
-    Raises:
-      Exception:
-
-    """
-    response = table.query(
-        IndexName="gsi_session_index",
-        KeyConditionExpression=Key("session_id").eq(session_id),
-    )
-
-    if len(response["Items"]) > 0:
-        raise Exception(
-            "Passed session id [{}] already in DDB, uuid is not unique!".format(
-                session_id
-            )
-        )
+def _decode_submission_content(encoded_json_tasks):
+    decoded_json_tasks = base64.urlsafe_b64decode(encoded_json_tasks).decode("utf-8")
+    return json.loads(decoded_json_tasks)
 
 
-def lambda_handler(event, context):
-    """Handler called by AWS Lambda runtime
+def _extract_submission_event(event):
+    """Normalize request payload across Lambda/API Gateway/HTTP service invocations."""
+    if event is None:
+        raise Exception("Invalid submission format: missing event")
 
-    Args:
-      event (dict): an dictionary object containing the HTTP status code and the message to send back to the client):
-      an API Gateway generated event
-      context:
+    if not isinstance(event, dict):
+        raise Exception("Invalid submission format: event must be a JSON object")
 
-    Returns:
-        dict: A message and a status code bind in dictionary object
+    # Runtime-agnostic direct invocation path.
+    if "session_id" in event and "tasks_list" in event:
+        return event
 
-
-    """
-    # If lambda are called through ALB - extracting actual event
+    # AWS API Gateway/ALB shape (query string).
     if event.get("queryStringParameters") is not None:
         all_params = event.get("queryStringParameters")
+        if all_params is None:
+            raise Exception("Invalid submission format: missing queryStringParameters")
+
         if task_input_passed_via_external_storage == "1":
             session_id = all_params.get("submission_content")
             encoded_json_tasks = stdin_iom.get_payload_to_utf8_string(session_id)
@@ -165,42 +146,72 @@ def lambda_handler(event, context):
             raise Exception(
                 "Invalid submission format, expect submission_content parameter"
             )
-        decoded_json_tasks = base64.urlsafe_b64decode(encoded_json_tasks).decode(
-            "utf-8"
-        )
-        event = json.loads(decoded_json_tasks)
-    else:
-        encoded_json_tasks = event["body"]
-        decoded_json_tasks = base64.urlsafe_b64decode(encoded_json_tasks).decode(
-            "utf-8"
-        )
-        event = json.loads(decoded_json_tasks)
+        return _decode_submission_content(encoded_json_tasks)
 
+    # HTTP body path (AWS Lambda proxy / OCI Gateway / generic HTTP adapter).
+    if "body" in event:
+        raw_body = event.get("body")
+        if raw_body is None:
+            raise Exception("Invalid submission format: missing body")
+        if isinstance(raw_body, dict):
+            return raw_body
+        if isinstance(raw_body, str):
+            try:
+                body_as_json = json.loads(raw_body)
+                if isinstance(body_as_json, dict) and "tasks_list" in body_as_json:
+                    return body_as_json
+            except Exception:
+                pass
+            return _decode_submission_content(raw_body)
+
+    # Generic event wrapper (e.g. FDK style).
+    if "data" in event and event["data"] is not None:
+        raw_data = event["data"]
+        if isinstance(raw_data, str):
+            try:
+                data_as_json = json.loads(raw_data)
+                if isinstance(data_as_json, dict) and "tasks_list" in data_as_json:
+                    return data_as_json
+            except Exception:
+                pass
+            return _decode_submission_content(raw_data)
+
+    raise Exception("Invalid submission format: unsupported event shape")
+
+
+def handle_submit_request(submission_event):
+    """Runtime-agnostic submission processor.
+
+    Args:
+      submission_event (dict): decoded task submission payload
+
+    Returns:
+        dict: HTTP-style response with statusCode/body
+    """
     try:
         invocation_tstmp = get_time_now_ms()
 
-        print(event)
+        print(submission_event)
 
         # Session ID that will be used for all tasks in this event.
-        if event["session_id"] == "None":
+        if submission_event["session_id"] == "None":
             # Generate new session id if no session is passed
             # TODO: We are not currently supporting this option, consider for removal and replace with assertion
             session_id = get_safe_session_id()
         else:
-            session_id = event["session_id"]
-            # verify_passed_sessionid_is_unique(session_id)
+            session_id = submission_event["session_id"]
         session_priority = 0
-        if "context" in event:
-            session_priority = event["context"]["tasks_priority"]
+        if "context" in submission_event:
+            session_priority = submission_event["context"]["tasks_priority"]
 
-        parent_session_id = event["session_id"]
+        parent_session_id = submission_event["session_id"]
 
         lambda_response = {"session_id": session_id, "task_ids": []}
 
         sqs_batch_entries = []
         last_submitted_task_ref = None
 
-        tasks_list = event["tasks_list"]["tasks"]
+        tasks_list = submission_event["tasks_list"]["tasks"]
         ddb_batch_write_times = []
         backoff_count = 0
 
@@ -230,7 +241,7 @@ def lambda_handler(event, context):
 
             task_json_4_sqs: dict = copy.deepcopy(task_json)
 
-            task_json_4_sqs["stats"] = event["stats"]
+            task_json_4_sqs["stats"] = submission_event["stats"]
             task_json_4_sqs["stats"]["stage2_sbmtlmba_01_invocation_tstmp"][
                 "tstmp"
             ] = invocation_tstmp
@@ -327,6 +338,12 @@ def lambda_handler(event, context):
         )
 
         return {"statusCode": 543, "body": "{}".format(e)}
+
+
+def lambda_handler(event, context):
+    """Backward-compatible Lambda entrypoint."""
+    submission_event = _extract_submission_event(event)
+    return handle_submit_request(submission_event)
 
 
 # From 3.7, we can check if UUID is safe (i.e. unique even in case of mutliprocessing)

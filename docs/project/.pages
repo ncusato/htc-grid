@@ -1,5 +1,6 @@
 nav:
   - getting_started
+  - oci
   - architecture
   - user_guide
   - api

@@ -1,3 +1,4 @@
+{{- if .Values.hpa.enabled }}
 # ---
 # apiVersion: keda.sh/v1alpha1
 # kind: TriggerAuthentication
@@ -17,8 +18,9 @@ spec:
   minReplicaCount: {{ .Values.hpa.minAgent }}
   maxReplicaCount: {{ .Values.hpa.maxAgent }}
   triggers:
-    - type: aws-cloudwatch
+    - type: {{ .Values.hpa.provider }}
       metadata:
+      {{- if eq .Values.hpa.provider "aws-cloudwatch" }}
         identityOwner: operator
         namespace: {{ .Values.hpa.metric.namespace }}
         dimensionName: {{ .Values.hpa.metric.dimensionName }}
@@ -29,5 +31,11 @@ spec:
         targetMetricValue: {{ .Values.hpa.metric.targetValue | quote}}
         minMetricValue: "0"
         awsRegion: {{ .Values.hpa.metric.region }}
-      # authenticationRef:
-      #   name: htc-agent-scaler-auth
+      {{- else }}
+{{ toYaml .Values.hpa.metadata | indent 8 }}
+      {{- end }}
+      {{- if .Values.hpa.authenticationRef.name }}
+      authenticationRef:
+        name: {{ .Values.hpa.authenticationRef.name }}
+      {{- end }}
+{{- end }}

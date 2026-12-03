@@ -6,3 +6,9 @@ SRCS    := $(wildcard */*.py)
 
 test: $(SRCS)
 	flake8  --ignore  E131,E501,W503 --statistic --exclude build
+
+docker-build-oci:
+	docker build -t htc-grid-control-plane:oci-local -f Dockerfile.oci ../../../../
+
+smoke-test-oci:
+	powershell -ExecutionPolicy Bypass -File scripts/smoke_test_control_plane.ps1

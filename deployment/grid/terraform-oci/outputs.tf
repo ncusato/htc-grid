@@ -52,6 +52,26 @@ output "public_api_gateway_url" {
   value       = local.effective_public_api_gateway_url
 }
 
+output "apigateway_backend_mode" {
+  description = "Backend mode configured for managed OCI API Gateway routes"
+  value       = var.apigateway_backend_mode
+}
+
+output "submit_function_id" {
+  description = "OCI Function OCID used for /submit when ORACLE_FUNCTIONS_BACKEND is enabled"
+  value       = var.submit_function_id
+}
+
+output "result_function_id" {
+  description = "OCI Function OCID used for /result when ORACLE_FUNCTIONS_BACKEND is enabled"
+  value       = var.result_function_id
+}
+
+output "cancel_function_id" {
+  description = "OCI Function OCID used for /cancel when ORACLE_FUNCTIONS_BACKEND is enabled"
+  value       = var.cancel_function_id
+}
+
 output "iam_policy_id" {
   description = "OCI IAM policy OCID when create_managed_iam_policy=true"
   value       = var.create_managed_iam_policy ? oci_identity_policy.htc[0].id : ""

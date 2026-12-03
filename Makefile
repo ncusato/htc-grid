@@ -92,6 +92,8 @@ reset-grid-deployment: ./deployment/grid/terraform
 ###############################################
 init-grid-deployment-oci: ./deployment/grid/terraform-oci
 	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars init
+plan-oci-runtime: ./deployment/grid/terraform-oci
+	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars plan
 reset-grid-deployment-oci: ./deployment/grid/terraform-oci
 	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars reset
 apply-oci-runtime: ./deployment/grid/terraform-oci
@@ -102,6 +104,18 @@ destroy-oci-runtime: ./deployment/grid/terraform-oci
 	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars destroy
 auto-destroy-oci-runtime: ./deployment/grid/terraform-oci
 	@$(MAKE) -C $< GRID_CONFIG=$(GENERATED)/grid_config_oci.tfvars auto-destroy
+
+deploy-oci-runtime: config-oci init-grid-deployment-oci apply-oci-runtime
+auto-deploy-oci-runtime: config-oci init-grid-deployment-oci auto-apply-oci-runtime
+destroy-oci-runtime-full: config-oci init-grid-deployment-oci destroy-oci-runtime
+auto-destroy-oci-runtime-full: config-oci init-grid-deployment-oci auto-destroy-oci-runtime
+oci-preflight:
+	bash ./deployment/grid/scripts/shell/oci_preflight_check.sh $(GENERATED)/grid_config_oci.tfvars
+deploy-oci-runtime-checked: config-oci oci-preflight init-grid-deployment-oci apply-oci-runtime
+get-agent-configuration-oci: ./deployment/grid/terraform-oci
+	@$(MAKE) --no-print-directory -C $< get-agent-configuration
+get-public-api-url-oci: ./deployment/grid/terraform-oci
+	@$(MAKE) --no-print-directory -C $< get-public-api-url
 
 
 ###########################################

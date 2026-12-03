@@ -20,6 +20,14 @@ module "htc-agent" {
       value = var.agent_name
     },
     {
+      name  = "cloudProvider"
+      value = var.cloud_provider
+    },
+    {
+      name  = "awsCompatibilityEnv"
+      value = tostring(var.aws_compatibility_env)
+    },
+    {
       name  = "terminationGracePeriodSeconds"
       value = var.termination_grace_period
     },
@@ -127,6 +135,14 @@ module "htc-agent" {
     {
       name  = "hpa.metric.namespace"
       value = var.namespace_metrics
+    },
+    {
+      name  = "hpa.enabled"
+      value = tostring(var.hpa_enabled)
+    },
+    {
+      name  = "hpa.provider"
+      value = var.hpa_provider
     },
     {
       name  = "hpa.metric.dimensionName"

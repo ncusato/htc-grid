@@ -4,7 +4,6 @@
 
 import json
 
-import boto3
 import base64
 import os
 import traceback
@@ -16,9 +15,6 @@ from utils.state_table_common import (
     TASK_STATE_PROCESSING,
     StateTableException,
 )
-
-client = boto3.client("dynamodb")
-dynamodb = boto3.resource("dynamodb")
 
 from api.state_table_manager import state_table_manager
 
@@ -110,6 +106,14 @@ def get_session_id_from_event(event):
         str: session id encoded in the event
     """
 
+    if not isinstance(event, dict):
+        errlog.log("Unsupported request shape for cancel_tasks")
+        raise Exception("Unsupported request shape")
+
+    # Direct invocation path.
+    if "session_ids_to_cancel" in event:
+        return event["session_ids_to_cancel"]
+
     # If lambda are called through ALB - extracting actual event
     if event.get("queryStringParameters") is not None:
         all_params = event.get("queryStringParameters")
@@ -125,9 +129,47 @@ def get_session_id_from_event(event):
 
         return event["session_ids_to_cancel"]
 
-    else:
-        errlog.log("Unimplemented path, exiting")
-        assert False
+    # HTTP body path.
+    if "body" in event and event["body"] is not None:
+        raw_body = event["body"]
+        if isinstance(raw_body, dict):
+            if "session_ids_to_cancel" in raw_body:
+                return raw_body["session_ids_to_cancel"]
+        elif isinstance(raw_body, str):
+            try:
+                body_as_json = json.loads(raw_body)
+                if (
+                    isinstance(body_as_json, dict)
+                    and "session_ids_to_cancel" in body_as_json
+                ):
+                    return body_as_json["session_ids_to_cancel"]
+            except Exception:
+                pass
+            decoded_json_tasks = base64.urlsafe_b64decode(raw_body).decode("utf-8")
+            body_as_json = json.loads(decoded_json_tasks)
+            return body_as_json["session_ids_to_cancel"]
+
+    # Generic event wrapper (e.g. FDK style).
+    if "data" in event and event["data"] is not None:
+        raw_data = event["data"]
+        if isinstance(raw_data, dict) and "session_ids_to_cancel" in raw_data:
+            return raw_data["session_ids_to_cancel"]
+        if isinstance(raw_data, str):
+            try:
+                data_as_json = json.loads(raw_data)
+                if (
+                    isinstance(data_as_json, dict)
+                    and "session_ids_to_cancel" in data_as_json
+                ):
+                    return data_as_json["session_ids_to_cancel"]
+            except Exception:
+                pass
+            decoded_json_tasks = base64.urlsafe_b64decode(raw_data).decode("utf-8")
+            data_as_json = json.loads(decoded_json_tasks)
+            return data_as_json["session_ids_to_cancel"]
+
+    errlog.log("Unsupported request shape for cancel_tasks")
+    raise Exception("Unsupported request shape")
 
 
 def lambda_handler(event, context):

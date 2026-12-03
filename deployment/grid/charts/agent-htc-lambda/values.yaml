@@ -4,6 +4,9 @@
 
 htcConfig: agent-configmap
 
+cloudProvider: AWS
+awsCompatibilityEnv: true
+
 replicaCount: 1
 
 terminationGracePeriodSeconds: 1500
@@ -111,6 +114,8 @@ testTolerations:
 testAffinity: {}
 
 hpa:
+  enabled: true
+  provider: aws-cloudwatch
   metric:
     namespace: ""
     dimensionName: ""
@@ -118,3 +123,6 @@ hpa:
     name: ""
     targetValue: 0
     region: ""
+  metadata: {}
+  authenticationRef:
+    name: ""

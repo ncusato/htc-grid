@@ -22,25 +22,37 @@ resource "oci_apigateway_deployment" "htc_public" {
   specification {
     routes {
       path = "/submit"
+      methods = [
+        "POST",
+      ]
       backend {
-        type = "HTTP_BACKEND"
-        url  = var.api_backend_url
+        type        = var.apigateway_backend_mode
+        url         = var.apigateway_backend_mode == "HTTP_BACKEND" ? var.api_backend_url : null
+        function_id = var.apigateway_backend_mode == "ORACLE_FUNCTIONS_BACKEND" ? var.submit_function_id : null
       }
     }
 
     routes {
       path = "/result"
+      methods = [
+        "GET",
+      ]
       backend {
-        type = "HTTP_BACKEND"
-        url  = var.api_backend_url
+        type        = var.apigateway_backend_mode
+        url         = var.apigateway_backend_mode == "HTTP_BACKEND" ? var.api_backend_url : null
+        function_id = var.apigateway_backend_mode == "ORACLE_FUNCTIONS_BACKEND" ? var.result_function_id : null
       }
     }
 
     routes {
       path = "/cancel"
+      methods = [
+        "POST",
+      ]
       backend {
-        type = "HTTP_BACKEND"
-        url  = var.api_backend_url
+        type        = var.apigateway_backend_mode
+        url         = var.apigateway_backend_mode == "HTTP_BACKEND" ? var.api_backend_url : null
+        function_id = var.apigateway_backend_mode == "ORACLE_FUNCTIONS_BACKEND" ? var.cancel_function_id : null
       }
     }
   }

@@ -8,6 +8,30 @@ variable "agent_chart_url" {
   default     = "../src/eks/"
 }
 
+variable "cloud_provider" {
+  description = "Cloud provider selector for chart wiring (for example AWS or OCI)"
+  type        = string
+  default     = "AWS"
+}
+
+variable "aws_compatibility_env" {
+  description = "Whether to keep AWS-specific environment variables enabled in the agent chart"
+  type        = bool
+  default     = true
+}
+
+variable "hpa_enabled" {
+  description = "Enable or disable KEDA scaled object rendering in the agent chart"
+  type        = bool
+  default     = true
+}
+
+variable "hpa_provider" {
+  description = "KEDA trigger provider type (for example aws-cloudwatch)"
+  type        = string
+  default     = "aws-cloudwatch"
+}
+
 variable "agent_namespace" {
   description = "kubernetes namespace where the agent is created"
   type        = string

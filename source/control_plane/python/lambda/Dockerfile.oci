@@ -1,0 +1,22 @@
+# Copyright 2024 Amazon.com, Inc. or its affiliates.
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 https://aws.amazon.com/apache-2-0/
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY source/control_plane/python/lambda/requirements.oci-service.txt /tmp/requirements.oci-service.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.oci-service.txt
+
+COPY source/control_plane/python/lambda /app/source/control_plane/python/lambda
+COPY source/client/python/api-v0.1 /app/source/client/python/api-v0.1
+COPY source/client/python/utils /app/source/client/python/utils
+
+ENV PYTHONPATH="/app/source/control_plane/python/lambda:/app/source/client/python/api-v0.1:/app/source/client/python/utils"
+ENV HTC_GRID_CONTROL_PLANE_HOST="0.0.0.0"
+ENV HTC_GRID_CONTROL_PLANE_PORT="8080"
+
+EXPOSE 8080
+
+CMD ["python", "/app/source/control_plane/python/lambda/http_control_plane_service.py"]

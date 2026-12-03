@@ -115,6 +115,50 @@ variable "api_backend_url" {
   default     = "http://example.com"
 }
 
+variable "apigateway_backend_mode" {
+  description = "Managed API Gateway backend type: ORACLE_FUNCTIONS_BACKEND or HTTP_BACKEND"
+  type        = string
+  default     = "ORACLE_FUNCTIONS_BACKEND"
+
+  validation {
+    condition     = contains(["ORACLE_FUNCTIONS_BACKEND", "HTTP_BACKEND"], var.apigateway_backend_mode)
+    error_message = "apigateway_backend_mode must be ORACLE_FUNCTIONS_BACKEND or HTTP_BACKEND."
+  }
+}
+
+variable "submit_function_id" {
+  description = "OCID of OCI Function used by /submit route when apigateway_backend_mode=ORACLE_FUNCTIONS_BACKEND"
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.apigateway_backend_mode != "ORACLE_FUNCTIONS_BACKEND" || length(trimspace(var.submit_function_id)) > 0
+    error_message = "submit_function_id must be provided when apigateway_backend_mode is ORACLE_FUNCTIONS_BACKEND."
+  }
+}
+
+variable "result_function_id" {
+  description = "OCID of OCI Function used by /result route when apigateway_backend_mode=ORACLE_FUNCTIONS_BACKEND"
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.apigateway_backend_mode != "ORACLE_FUNCTIONS_BACKEND" || length(trimspace(var.result_function_id)) > 0
+    error_message = "result_function_id must be provided when apigateway_backend_mode is ORACLE_FUNCTIONS_BACKEND."
+  }
+}
+
+variable "cancel_function_id" {
+  description = "OCID of OCI Function used by /cancel route when apigateway_backend_mode=ORACLE_FUNCTIONS_BACKEND"
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.apigateway_backend_mode != "ORACLE_FUNCTIONS_BACKEND" || length(trimspace(var.cancel_function_id)) > 0
+    error_message = "cancel_function_id must be provided when apigateway_backend_mode is ORACLE_FUNCTIONS_BACKEND."
+  }
+}
+
 variable "create_managed_iam_policy" {
   description = "Create an OCI IAM policy in this stack"
   type        = bool

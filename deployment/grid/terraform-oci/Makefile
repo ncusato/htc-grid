@@ -4,10 +4,13 @@
 
 TF_SRCS := $(wildcard *.tf)
 
-.PHONY: init apply auto-apply destroy auto-destroy fmt validate reset
+.PHONY: init plan apply auto-apply destroy auto-destroy fmt validate reset
 
 init:
 	terraform init
+
+plan: $(TF_SRCS)
+	terraform plan -var-file $(GRID_CONFIG)
 
 apply: $(TF_SRCS)
 	terraform apply -var-file $(GRID_CONFIG)
@@ -32,3 +35,6 @@ reset:
 
 get-agent-configuration:
 	@terraform output -raw agent_config
+
+get-public-api-url:
+	@terraform output -raw public_api_gateway_url
